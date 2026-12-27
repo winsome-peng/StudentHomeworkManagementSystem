@@ -1,0 +1,81 @@
+基于 Web 的学生作业管理系统 —— 运行说明
+==========================================
+
+一、目录结构
+  1.JavaSpringBoot  后端（Spring Boot 2.2.2 + MyBatis-Plus，端口 8080）
+  2.VueAdmin        管理端前端（Vue3 + Element Plus，端口 8081）
+  3.VueUser         用户端前端（Vue3 + Element Plus，端口 8082）
+  4.MysqlDatabase   数据库脚本（未纳入 Git 仓库，不随仓库提供）
+    cl76271246.sql  ★ 完整数据库（含全部演示数据），需自行准备后导入
+
+  注意：node_modules 与编译产物已剔除，前端首次运行需 npm install。
+
+★★ 最快启动（推荐）★★
+  1. 按“三、导入数据库”导入 4.MysqlDatabase/cl76271246.sql
+  2. 按“四、修改数据库连接”改好你本机的 MySQL 密码
+  3. 双击本目录的“一键启动全部.bat”，会自动弹出三个命令行窗口
+  4. 等三个窗口都显示启动完成后，浏览器打开 http://localhost:8081
+  5. 以后每次使用只需双击这个脚本，三个窗口都不要关
+  （也可以分别双击 1-启动后端.bat、2-启动管理端.bat、3-启动用户端.bat）
+
+二、环境要求
+  JDK 8、Maven 3.6+、Node.js 14+、MySQL 8.0
+
+三、导入数据库（最重要）
+  （4.MysqlDatabase 目录未随仓库提交，请先自行准备好 cl76271246.sql 脚本）
+  方式一（命令行）：
+    mysql -uroot -p < 4.MysqlDatabase/cl76271246.sql
+  方式二（图形工具）：用 Navicat / Workbench 直接运行 cl76271246.sql
+
+  该脚本会创建数据库 cl76271246 并导入全部数据：
+    学生 30 条、教师 12 条、作业 24 条、提交 60 条、批改 37 条、管理员 1 条
+  导入后老师/组员看到的数据与作者本机完全一致。
+
+四、修改数据库连接
+  打开 1.JavaSpringBoot/src/main/resources/application.yml，
+  第 17 行为 password: your_password，
+  请把 your_password 改成本机 MySQL 的 root 密码。
+  （用户名 root、库名 cl76271246、端口 3306，如不同请一并修改）
+
+五、启动后端
+  方式一（命令行，在 1.JavaSpringBoot 目录下）：
+    mvn spring-boot:run
+  方式二：用 IntelliJ IDEA 打开 1.JavaSpringBoot，运行启动类
+  启动成功后接口地址：http://localhost:8080/cl76271246
+
+六、启动前端
+  管理端（2.VueAdmin 目录）：
+    npm install
+    npm run serve
+  访问 http://localhost:8081
+
+  用户端（3.VueUser 目录）：
+    npm install
+    npm run serve
+  访问 http://localhost:8082
+
+七、测试账号（密码区分大小写）
+  管理端 http://localhost:8081
+    管理员：admin / admin
+    教师：  教师工号1 / 123456（登录页切到“教师”）
+
+  用户端 http://localhost:8082
+    学生：  学号1 ~ 学号30 / 123456
+    教师：  教师工号1 ~ 教师工号12 / 123456
+
+八、功能要点（答辩/演示可用）
+  1. 作业截止时间校验：作业1~3 已截止（2024-05-10），4~6 进行中（2026-12-31）
+  2. 提交附件自动重命名：学号_姓名_作业名.扩展名，见 TijiaozuoyeController
+  3. 作业批改与成绩查询：管理端“作业批改”，用户端“我的成绩”
+  4. 管理端首页数据看板：统计卡片 + 最新作业 + 最近提交
+  5. 数据库表结构可从 cl76271246.sql 中的建表语句查看
+
+九、常见问题
+  1. 启动后端报 “Public Key Retrieval is not allowed”
+     连接串已带 allowPublicKeyRetrieval=true，若仍报错请确认使用 MySQL 8.0 与 mysql-connector-java 8.x。
+  2. 前端 npm install 很慢
+     可使用国内镜像：npm config set registry https://registry.npmmirror.com
+  3. 端口被占用
+     后端改 application.yml 的 server.port，前端改各自的 vue.config.js 中 devServer.port。
+  4. 页面数据为空
+     确认已导入 cl76271246.sql，并检查后端控制台是否有 SQL 报错。
